@@ -44,6 +44,11 @@ export const NAV_GROUPS: NavGroup[] = [
         path: ROUTES.WAREHOUSE_CREATE_PRODUCT,
         icon: "fi fi-rr-add",
       },
+      {
+        label: "Phiếu xuất kho",
+        path: ROUTES.STOCK_ISSUES,
+        icon: "fi fi-rr-sign-out-alt",
+      },
     ],
   },
   {

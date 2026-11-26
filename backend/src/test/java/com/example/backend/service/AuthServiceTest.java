@@ -2,6 +2,7 @@ package com.example.backend.service;
 
 import com.example.backend.dto.request.AuthRequestDto;
 import com.example.backend.dto.response.AuthResponseDto;
+import com.example.backend.exception.AccountLockedException;
 import com.example.backend.exception.ErrorCode;
 import com.example.backend.exception.InvalidException;
 import com.example.backend.mapper.AuthMapper;
@@ -21,8 +22,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+
+import java.time.LocalDateTime;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -328,5 +332,109 @@ class AuthServiceTest {
 
         assertThat(result).isNotNull();
         assertThat(result.getAccessToken()).isEqualTo("new-access-token");
+    }
+
+    // ─── Account Lockout Tests (Khóa tài khoản 15 phút khi sai 5 lần) ─────────
+
+    @Test
+    @DisplayName("login() - sai mật khẩu dưới 5 lần: tăng số lần thử và ném BadCredentialsException")
+    void login_wrongPasswordFewerThan5Times_incrementsAttempts() {
+        AuthRequestDto.Login loginDto = new AuthRequestDto.Login();
+        loginDto.setUsername("testuser");
+        loginDto.setPassword("wrong-password");
+
+        AuthenticationManager authManager = mock(AuthenticationManager.class);
+        when(authenticationManagerBuilder.getObject()).thenReturn(authManager);
+        when(authManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(activeUser));
+
+        HttpServletResponse response = mock(HttpServletResponse.class);
+
+        assertThatThrownBy(() -> authService.login(loginDto, response))
+                .isInstanceOf(BadCredentialsException.class)
+                .hasMessageContaining("You have 4 attempt(s) remaining");
+
+        assertThat(activeUser.getFailedLoginAttempts()).isEqualTo(1);
+        assertThat(activeUser.getLockoutExpiration()).isNull();
+        verify(userRepository).save(activeUser);
+    }
+
+    @Test
+    @DisplayName("login() - sai mật khẩu 5 lần: khóa tài khoản 15 phút và ném AccountLockedException")
+    void login_wrongPassword5Times_locksAccountFor15Minutes() {
+        activeUser.setFailedLoginAttempts(4);
+
+        AuthRequestDto.Login loginDto = new AuthRequestDto.Login();
+        loginDto.setUsername("testuser");
+        loginDto.setPassword("wrong-password-5th");
+
+        AuthenticationManager authManager = mock(AuthenticationManager.class);
+        when(authenticationManagerBuilder.getObject()).thenReturn(authManager);
+        when(authManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(activeUser));
+
+        HttpServletResponse response = mock(HttpServletResponse.class);
+
+        assertThatThrownBy(() -> authService.login(loginDto, response))
+                .isInstanceOf(AccountLockedException.class);
+
+        assertThat(activeUser.getFailedLoginAttempts()).isEqualTo(5);
+        assertThat(activeUser.getLockoutExpiration()).isNotNull();
+        assertThat(activeUser.getLockoutExpiration()).isAfter(LocalDateTime.now().plusMinutes(14));
+        verify(userRepository).save(activeUser);
+    }
+
+    @Test
+    @DisplayName("login() - tài khoản đang bị khóa: request thứ 6 (dù đúng mật khẩu) bị từ chối ngay lập tức")
+    void login_accountAlreadyLocked_rejectsEvenWithCorrectPassword() {
+        activeUser.setFailedLoginAttempts(5);
+        activeUser.setLockoutExpiration(LocalDateTime.now().plusMinutes(15));
+
+        AuthRequestDto.Login loginDto = new AuthRequestDto.Login();
+        loginDto.setEmail("test@example.com");
+        loginDto.setPassword("10072005zaz@");
+
+        when(userRepository.findByUsername("test@example.com")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(activeUser));
+
+        HttpServletResponse response = mock(HttpServletResponse.class);
+
+        assertThatThrownBy(() -> authService.login(loginDto, response))
+                .isInstanceOf(AccountLockedException.class);
+
+        verifyNoInteractions(authenticationManagerBuilder);
+    }
+
+    @Test
+    @DisplayName("login() - thời gian khóa 15 phút đã hết: tự động mở khóa và đăng nhập thành công")
+    void login_lockExpired_autoUnlocksAndSucceeds() {
+        activeUser.setFailedLoginAttempts(5);
+        activeUser.setLockoutExpiration(LocalDateTime.now().minusMinutes(1));
+
+        AuthRequestDto.Login loginDto = new AuthRequestDto.Login();
+        loginDto.setUsername("testuser");
+        loginDto.setPassword("password");
+
+        AuthenticationManager authManager = mock(AuthenticationManager.class);
+        Authentication authentication = mock(Authentication.class);
+        when(authenticationManagerBuilder.getObject()).thenReturn(authManager);
+        when(authManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenReturn(authentication);
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(activeUser));
+        when(jwtUtil.generateAccessToken(anyString(), any())).thenReturn("access-token");
+        when(jwtUtil.generateRefreshToken(anyString(), any())).thenReturn("refresh-token");
+
+        AuthResponseDto.info infoDto = new AuthResponseDto.info();
+        infoDto.setAccessToken("access-token");
+        when(authMapper.toInfoResponse(eq(activeUser), eq("access-token"))).thenReturn(infoDto);
+
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        AuthResponseDto.info result = authService.login(loginDto, response);
+
+        assertThat(result).isNotNull();
+        assertThat(activeUser.getFailedLoginAttempts()).isEqualTo(0);
+        assertThat(activeUser.getLockoutExpiration()).isNull();
     }
 }

@@ -27,6 +27,10 @@ public class InventoryTransaction {
     @JoinColumn(name = "purchase_order_detail_id")
     private PurchaseOrderDetail purchaseOrderDetail;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "stock_issue_detail_id")
+    private StockIssueDetail stockIssueDetail;
+
     @Column(name = "transaction_type", nullable = false, length = 20)
     private String transactionType;
 

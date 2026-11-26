@@ -248,6 +248,22 @@ export async function getLowStockVariantsPage(
   };
 }
 
+export async function getAllVariantsPage(
+  page = 1,
+  keyword?: string,
+): Promise<ProductVariantDetailResponseDto[]> {
+  const params = new URLSearchParams({ page: String(page), status: "ACTIVE" });
+  if (keyword) params.set("keyword", keyword);
+  const response = await apiFetch<ApiResponse<{
+    items: ProductVariantDetailResponseDto[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+  }>>(`/products/variants?${params.toString()}`);
+  return response.data.items ?? [];
+}
+
 export interface VariantCreateRequestDto {
   option1Value: string | null;
   option2Value: string | null;

@@ -19,7 +19,7 @@ public class CategoryController {
 
     private final CategoryService categoryService;
 
-    @PreAuthorize("hasAuthority('warehouse-staff')")
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff', 'store-keeper')")
     @GetMapping
     public ResponseEntity<List<CategoryResponseDto>> getAllCategories() {
         return ResponseEntity.ok(categoryService.getAllCategories());

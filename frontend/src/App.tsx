@@ -1,4 +1,5 @@
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
+import type { ReactNode } from "react";
 import { DashboardLayout } from "./layouts/DashboardLayout/DashboardLayout";
 import { Dashboard } from "./pages/Dashboard/Dashboard";
 import { WarehouseReceiptPage } from "./pages/Coordinator/WarehouseReceipt/WarehouseReceipt";
@@ -13,6 +14,13 @@ import { UserManagement } from "./pages/Admin/UserManagement/UserManagement";
 import { ROUTES } from "./constants/routes";
 import { ToastProvider } from "./components/Toast/ToastProvider";
 import { WarehouseContextProvider } from "./context/WarehouseContext";
+import { StockIssuePage } from "./pages/StockIssue/StockIssue";
+import { getUserAuthorities } from "./services/auth";
+
+function RoleGuard({ roles, children }: { roles: string[]; children: ReactNode }) {
+  const allowed = roles.some((role) => getUserAuthorities().includes(role));
+  return allowed ? children : <Navigate to={ROUTES.PROFILE} replace />;
+}
 
 const router = createBrowserRouter([
   {
@@ -25,39 +33,43 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Dashboard />,
+        element: <RoleGuard roles={["admin"]}><Dashboard /></RoleGuard>,
+      },
+      {
+        path: ROUTES.STOCK_ISSUES,
+        element: <RoleGuard roles={["warehouse-staff"]}><StockIssuePage /></RoleGuard>,
       },
       {
         path: ROUTES.COORDINATOR_ORDER,
-        element: <PurchaseOrderPage />,
+        element: <RoleGuard roles={["coordinator"]}><PurchaseOrderPage /></RoleGuard>,
       },
       {
         path: ROUTES.COORDINATOR_RECEIPT,
-        element: <WarehouseReceiptPage />,
+        element: <RoleGuard roles={["admin", "coordinator", "warehouse-staff"]}><WarehouseReceiptPage /></RoleGuard>,
       },
       {
         path: ROUTES.WAREHOUSE_PRODUCTS,
-        element: <ProductList />,
+        element: <RoleGuard roles={["warehouse-staff"]}><ProductList /></RoleGuard>,
       },
       {
         path: ROUTES.PRODUCTS,
-        element: <ProductList />,
+        element: <RoleGuard roles={["warehouse-staff"]}><ProductList /></RoleGuard>,
       },
       {
         path: ROUTES.PRODUCT_DETAIL,
-        element: <ProductList />,
+        element: <RoleGuard roles={["warehouse-staff"]}><ProductList /></RoleGuard>,
       },
       {
         path: ROUTES.WAREHOUSE_CREATE_PRODUCT,
-        element: <CreateProduct />,
+        element: <RoleGuard roles={["warehouse-staff"]}><CreateProduct /></RoleGuard>,
       },
       {
         path: ROUTES.STOREKEEPER_SUPPLIERS,
-        element: <SupplierManagement />,
+        element: <RoleGuard roles={["store-keeper"]}><SupplierManagement /></RoleGuard>,
       },
       {
         path: ROUTES.STOREKEEPER_CONTACT,
-        element: <SupplierContact />,
+        element: <RoleGuard roles={["store-keeper"]}><SupplierContact /></RoleGuard>,
       },
       {
         path: ROUTES.PROFILE,
@@ -65,7 +77,7 @@ const router = createBrowserRouter([
       },
       {
         path: ROUTES.ADMIN_USERS,
-        element: <UserManagement />,
+        element: <RoleGuard roles={["admin"]}><UserManagement /></RoleGuard>,
       },
       {
         path: "*",

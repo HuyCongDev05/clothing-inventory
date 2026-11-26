@@ -6,6 +6,7 @@ export const ROUTES = {
   COORDINATOR_ORDER: "/coordinator/purchase-order",
   COORDINATOR_RECEIPT: "/coordinator/warehouse-receipt",
   COORDINATOR_PAYMENT: "/coordinator/payment",
+  STOCK_ISSUES: "/stock-issues",
 
   WAREHOUSE_PRODUCTS: "/warehouse/products",
   WAREHOUSE_CREATE_PRODUCT: "/warehouse/products/create",

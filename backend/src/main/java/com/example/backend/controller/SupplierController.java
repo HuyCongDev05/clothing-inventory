@@ -30,6 +30,7 @@ public class SupplierController {
 
     private final SupplierService supplierService;
 
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff', 'store-keeper')")
     @GetMapping
     public ResponseEntity<PageResponseDto<SupplierResponseDto>> getAllSuppliers(
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "Page number must be greater than or equal to 1") int page,
@@ -42,11 +43,13 @@ public class SupplierController {
         return ResponseEntity.ok(supplierService.getAllSuppliers(keyword, status, pageable));
     }
 
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff', 'store-keeper')")
     @GetMapping("/all")
     public ResponseEntity<List<SupplierSimpleResponseDto>> getAllSuppliersSimpleList() {
         return ResponseEntity.ok(supplierService.getAllSuppliersSimpleList());
     }
 
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff', 'store-keeper')")
     @GetMapping("/{id}")
     public ResponseEntity<SupplierResponseDto> getSupplierById(@PathVariable Long id) {
         return ResponseEntity.ok(supplierService.getSupplierById(id));

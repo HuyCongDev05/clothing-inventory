@@ -44,10 +44,33 @@ public class AuthRequestDto {
     @Getter
     @Setter
     public static class Login {
-        @NotBlank(message = "Username cannot be blank")
         private String username;
+
+        private String email;
 
         @NotBlank(message = "Password cannot be blank")
         private String password;
+
+        @AssertTrue(message = "Username or email is required")
+        public boolean isIdentifierPresent() {
+            return (username != null && !username.isBlank()) || (email != null && !email.isBlank());
+        }
+
+        public String getIdentifier() {
+            if (username != null && !username.isBlank()) {
+                return username.trim();
+            }
+            if (email != null && !email.isBlank()) {
+                return email.trim();
+            }
+            return null;
+        }
+
+        public String getUsername() {
+            if (username != null && !username.isBlank()) {
+                return username;
+            }
+            return email;
+        }
     }
 }

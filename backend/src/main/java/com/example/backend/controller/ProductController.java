@@ -31,7 +31,7 @@ public class ProductController {
 
     private final ProductService productService;
 
-    @PreAuthorize("hasAuthority('warehouse-staff')")
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff', 'store-keeper')")
     @GetMapping
     public ResponseEntity<PageResponseDto<ProductResponseDto>> getAllProducts(
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "Page number must be greater than or equal to 1") int page,
@@ -44,7 +44,7 @@ public class ProductController {
         return ResponseEntity.ok(productService.getAllProducts(keyword, status, pageable));
     }
 
-    @PreAuthorize("hasAuthority('coordinator')")
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff', 'store-keeper')")
     @GetMapping("/variants")
     public ResponseEntity<PageResponseDto<ProductVariantDetailResponseDto>> getAllVariants(
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "Page number must be greater than or equal to 1") int page,
@@ -84,7 +84,7 @@ public class ProductController {
         return ResponseEntity.ok(updatedProduct);
     }
 
-    @PreAuthorize("hasAuthority('warehouse-staff')")
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff', 'store-keeper')")
     @GetMapping("/variants/{id}")
     public ResponseEntity<ProductVariantDetailResponseDto> getVariantById(@PathVariable Long id) {
         return ResponseEntity.ok(productService.getVariantById(id));

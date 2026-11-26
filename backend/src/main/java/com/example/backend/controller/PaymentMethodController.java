@@ -18,7 +18,7 @@ public class PaymentMethodController {
 
     private final PaymentMethodService paymentMethodService;
 
-    @PreAuthorize("hasAuthority('coordinator')")
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator')")
     @GetMapping
     public ResponseEntity<List<PaymentMethodResponseDto>> getAllPaymentMethods() {
         return ResponseEntity.ok(paymentMethodService.getAllPaymentMethods());

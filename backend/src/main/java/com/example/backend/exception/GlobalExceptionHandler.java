@@ -84,9 +84,23 @@ public class GlobalExceptionHandler implements ResponseBodyAdvice<Object> {
         return formatException(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error");
     }
 
+    @ExceptionHandler(AccountLockedException.class)
+    public ResponseEntity<FormatMessageResponseDto<Object>> handleAccountLocked(AccountLockedException ex) {
+        FormatMessageResponseDto<Object> response = new FormatMessageResponseDto<>();
+        response.setSuccess(false);
+        response.setStatusCode(HttpStatus.LOCKED.value());
+        response.setMessage(ex.getMessage());
+        response.setData(ex.getDetails());
+        response.setTimestamp(java.time.LocalDateTime.now().toString());
+        return ResponseEntity.status(HttpStatus.LOCKED).body(response);
+    }
+
     @ExceptionHandler(value = {UsernameNotFoundException.class, BadCredentialsException.class})
-    public ResponseEntity<FormatMessageResponseDto<Void>> handleWrongAccount() {
-        return formatException(HttpStatus.UNAUTHORIZED, "Wrong username or password");
+    public ResponseEntity<FormatMessageResponseDto<Void>> handleWrongAccount(Exception ex) {
+        String msg = (ex.getMessage() != null && !ex.getMessage().isBlank() && !ex.getMessage().equalsIgnoreCase("Bad credentials"))
+                ? ex.getMessage()
+                : "Wrong username or password";
+        return formatException(HttpStatus.UNAUTHORIZED, msg);
     }
 
     @ExceptionHandler(value = {MethodArgumentNotValidException.class})

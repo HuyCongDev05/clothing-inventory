@@ -18,6 +18,14 @@ export interface LoginResponse {
   accessToken: string;
 }
 
+export interface AccountLockedData {
+  errorCode: string;
+  locked: boolean;
+  lockoutExpiration: string;
+  remainingSeconds: number;
+  remainingMinutes: number;
+}
+
 // Đăng nhập người dùng
 export async function login(
   username: string,

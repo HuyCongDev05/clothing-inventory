@@ -45,4 +45,15 @@ public class CacheService {
         return String.format("PO-%s-%04d", dateStr, seq);
     }
 
+    public String generateStockIssueCode() {
+        String dateStr = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"))
+                .format(DateTimeFormatter.ofPattern("yyMMdd"));
+        String key = "seq:stock_issue:" + dateStr;
+        Long seq = stringRedisTemplate.opsForValue().increment(key);
+        if (seq != null && seq == 1) {
+            stringRedisTemplate.expire(key, 2, TimeUnit.DAYS);
+        }
+        return String.format("PX-%s-%04d", dateStr, seq);
+    }
+
 }

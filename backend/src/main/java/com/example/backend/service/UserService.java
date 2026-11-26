@@ -27,6 +27,7 @@ import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -125,8 +126,11 @@ public class UserService {
     }
 
     public User findByUsername(String username) {
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new InvalidException(ErrorCode.ACCOUNT_NOT_FOUND));
+        Optional<User> userOpt = userRepository.findByUsername(username);
+        if (userOpt.isEmpty()) {
+            userOpt = userRepository.findByEmail(username);
+        }
+        return userOpt.orElseThrow(() -> new InvalidException(ErrorCode.ACCOUNT_NOT_FOUND));
     }
 
     public User findByUuid(String uuid) {

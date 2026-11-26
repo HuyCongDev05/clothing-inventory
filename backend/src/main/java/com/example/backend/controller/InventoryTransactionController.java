@@ -25,7 +25,7 @@ public class InventoryTransactionController {
 
     private final InventoryTransactionService transactionService;
 
-    @PreAuthorize("hasAuthority('coordinator')")
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff')")
     @GetMapping
     public ResponseEntity<PageResponseDto<TransactionResponseDto>> getAllTransactions(
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "Page number must be greater than or equal to 1") int page,
@@ -37,7 +37,7 @@ public class InventoryTransactionController {
         return ResponseEntity.ok(transactionService.searchTransactions(keyword, pageable));
     }
 
-    @PreAuthorize("hasAuthority('warehouse-staff')")
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff')")
     @GetMapping("/variant/{variantId}")
     public ResponseEntity<PageResponseDto<TransactionResponseDto>> getHistoryByVariantId(
             @PathVariable Long variantId,

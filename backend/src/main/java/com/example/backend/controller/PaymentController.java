@@ -20,13 +20,14 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
+    @PreAuthorize("hasAuthority('coordinator')")
     @PostMapping
     public ResponseEntity<PaymentResponseDto> createPayment(@Valid @RequestBody PaymentRequestDto request) {
         PaymentResponseDto response = paymentService.createPayment(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    @PreAuthorize("hasAuthority('coordinator')")
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator')")
     @GetMapping("/purchase-order/{purchaseOrderId}")
     public ResponseEntity<PageResponseDto<PaymentResponseDto>> getPaymentHistoryByPurchaseOrderId(
             @PathVariable Long purchaseOrderId,

@@ -26,7 +26,10 @@ export function formatPhone(phone: string): string {
 // Định dạng ngày giờ
 export function formatDateTime(dateStr: string): string {
   if (!dateStr) return "—";
-  const date = new Date(dateStr);
+  let date = new Date(dateStr);
+  if (isNaN(date.getTime()) && dateStr.includes(".")) {
+    date = new Date(dateStr.replace(/\.(\d{3})\d+/, ".$1"));
+  }
   if (isNaN(date.getTime())) return dateStr;
 
   // Hàm pad

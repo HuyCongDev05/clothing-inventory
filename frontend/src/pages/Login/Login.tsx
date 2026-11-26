@@ -5,6 +5,7 @@ import { Button } from "../../components/Button/Button";
 import { ROUTES } from "../../constants/routes";
 import { login, isAuthenticated } from "../../services/auth";
 import { ApiError } from "../../services/api";
+import { formatDateTime } from "../../utils/formatters";
 import { useToast } from "../../components/Toast/ToastContext";
 import styles from "./Login.module.css";
 
@@ -35,12 +36,48 @@ export function Login() {
       navigate(ROUTES.DASHBOARD);
     } catch (err: unknown) {
       let errorMessage = "Đăng nhập thất bại. Vui lòng thử lại!";
+
       if (err instanceof ApiError) {
         const msg = (err.message || "").toLowerCase();
-        const dataStatusCode = (err.data as Record<string, unknown>)?.statusCode;
+        const errData = err.data as Record<string, unknown> | undefined;
+        const innerData = (
+          errData?.data && typeof errData.data === "object"
+            ? errData.data
+            : errData
+        ) as Record<string, unknown> | undefined;
+
+        const dataStatusCode = errData?.statusCode;
         const code = typeof dataStatusCode === "number" ? dataStatusCode : err.status;
+        const errorCode = innerData?.errorCode || errData?.errorCode;
+        const isLockedFlag = innerData?.locked ?? errData?.locked;
 
         if (
+          code === 423 ||
+          errorCode === "ACCOUNT_LOCKED" ||
+          isLockedFlag === true ||
+          msg.includes("account is temporarily locked") ||
+          msg.includes("temporarily locked")
+        ) {
+          const expirationRaw =
+            typeof innerData?.lockoutExpiration === "string"
+              ? innerData.lockoutExpiration
+              : undefined;
+          const unlockTime = expirationRaw ? formatDateTime(expirationRaw) : null;
+
+          if (unlockTime) {
+            errorMessage = `Tài khoản bị tạm khóa. Thời gian mở khóa: ${unlockTime}`;
+          } else {
+            const remMin =
+              typeof innerData?.remainingMinutes === "number"
+                ? innerData.remainingMinutes
+                : typeof innerData?.remainingSeconds === "number"
+                ? Math.ceil(innerData.remainingSeconds / 60)
+                : null;
+            errorMessage = remMin
+              ? `Tài khoản bị tạm khóa. Vui lòng thử lại sau ${remMin} phút`
+              : "Tài khoản bị tạm khóa. Vui lòng thử lại sau";
+          }
+        } else if (
           msg.includes("account is inactive") ||
           msg.includes("inactive") ||
           msg.includes("chưa được mở khóa")

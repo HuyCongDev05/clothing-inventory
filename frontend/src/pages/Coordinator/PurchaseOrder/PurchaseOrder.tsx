@@ -60,7 +60,6 @@ function nowLocalIsoString(): string {
   );
 }
 
-// --- Bộ lọc thời gian ---
 type DatePreset = "thisWeek" | "lastWeek" | "thisMonth" | "lastMonth" | "custom";
 
 const DATE_PRESET_OPTIONS: { value: DatePreset | ""; label: string }[] = [

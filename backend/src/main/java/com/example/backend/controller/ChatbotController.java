@@ -7,6 +7,7 @@ import com.example.backend.service.ChatbotService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -18,6 +19,7 @@ public class ChatbotController {
 
     private final ChatbotService chatbotService;
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/message")
     public ResponseEntity<FormatMessageResponseDto<ChatMessageResponseDto>> sendMessage(
             @Valid @RequestBody ChatMessageRequestDto request) {
@@ -32,6 +34,7 @@ public class ChatbotController {
         return ResponseEntity.ok(response);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/models")
     public ResponseEntity<FormatMessageResponseDto<java.util.List<String>>> getAvailableModels() {
         FormatMessageResponseDto<java.util.List<String>> response = new FormatMessageResponseDto<>();

@@ -8,6 +8,7 @@ public enum ErrorCode {
     UNAUTHORIZED_ACCESS(401, "Unauthorized access"),
     FORBIDDEN_ACCESS(403, "Forbidden access"),
     ACCOUNT_INACTIVE(400, "Account is inactive"),
+    ACCOUNT_LOCKED(423, "Account is temporarily locked due to 5 consecutive failed login attempts. Please try again later."),
     ACCOUNT_NOT_FOUND(404, "Account not found"),
     ROLE_NOT_FOUND(404, "Role not found"),
     SUPPLIER_NOT_FOUND(404, "Supplier not found"),
@@ -16,6 +17,7 @@ public enum ErrorCode {
     VARIANT_NOT_FOUND(404, "Product variant not found"),
     PURCHASE_ORDER_NOT_FOUND(404, "Purchase order not found"),
     PAYMENT_METHOD_NOT_FOUND(404, "Payment method not found"),
+    STOCK_ISSUE_NOT_FOUND(404, "Stock issue not found"),
 
     CONFLICT_ACCOUNT(409, "Account already exists"),
     CONFLICT_USER_EMAIL(409, "Email already in use by another account"),
@@ -37,6 +39,9 @@ public enum ErrorCode {
     INVALID_PURCHASE_ORDER_STATUS_TRANSITION(400, "Invalid purchase order status transition"),
     PURCHASE_ORDER_CANNOT_BE_MODIFIED(400, "Purchase order cannot be modified in its current status"),
     PAYMENT_AMOUNT_EXCEEDS_REMAINING(400, "Payment amount exceeds remaining amount"),
+    STOCK_ISSUE_CANNOT_BE_MODIFIED(400, "Stock issue cannot be modified in its current status"),
+    INVALID_STOCK_ISSUE_STATUS_TRANSITION(400, "Invalid stock issue status transition"),
+    DUPLICATE_STOCK_ISSUE_VARIANT(400, "A product variant can only appear once in a stock issue"),
 
     CANNOT_DELETE_SUPPLIER_HAS_PURCHASE_ORDER(409, "Cannot delete supplier with existing purchase orders"),
     CANNOT_DELETE_CATEGORY_HAS_PRODUCTS(409, "Cannot delete category because it has existing products"),

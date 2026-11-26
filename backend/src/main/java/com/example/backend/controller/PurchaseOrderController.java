@@ -50,7 +50,7 @@ public class PurchaseOrderController {
         return ResponseEntity.ok(purchaseOrderService.getAllPurchaseOrders(keyword, status, from, to, supplierId, pageable));
     }
 
-    @PreAuthorize("hasAuthority('coordinator')")
+    @PreAuthorize("hasAnyAuthority('admin', 'coordinator', 'warehouse-staff')")
     @GetMapping("/received")
     public ResponseEntity<PageResponseDto<PurchaseOrderResponseDto>> getReceivedPurchaseOrders(
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "Page number must be greater than or equal to 1") int page,
